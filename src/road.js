@@ -195,7 +195,7 @@ function canvasTexture(w, h, draw) {
   return tex;
 }
 
-export function buildWorld(path, cfg, side, rng, { courseEnd }) {
+export function buildWorld(path, cfg, side, rng, { courseEnd, emissive = 0, wet = false }) {
   const group = new THREE.Group();
   const pav = cfg.pavement.map((o) => o * side).sort((a, b) => a - b);
   const pavW = pav[1] - pav[0];
@@ -203,17 +203,32 @@ export function buildWorld(path, cfg, side, rng, { courseEnd }) {
   // Asphalt
   const asphalt = noiseTexture([66, 68, 72], 24);
   asphalt.repeat.set(pavW / 4, 1);
-  group.add(new THREE.Mesh(
+  const road = new THREE.Mesh(
     ribbonGeometry(path, pav[0], pav[1], 0, null, 4),
-    new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.95 }),
-  ));
+    new THREE.MeshStandardMaterial({ map: asphalt, roughness: wet ? 0.38 : 0.95, metalness: wet ? 0.15 : 0, color: wet ? 0x9a9a9a : 0xffffff }),
+  );
+  road.receiveShadow = true;
+  group.add(road);
+
+  // Worn tire tracks in every lane (slightly darker; shinier when wet)
+  const trackMat = new THREE.MeshStandardMaterial({ color: 0x232427, transparent: true, opacity: wet ? 0.35 : 0.22, roughness: wet ? 0.2 : 0.9, depthWrite: false });
+  for (const laneOff of [0, ...cfg.traffic.map((t) => t.off * side)]) {
+    for (const t of [-0.8, 0.8]) {
+      const m = new THREE.Mesh(ribbonGeometry(path, laneOff + t - 0.3, laneOff + t + 0.3, 0.006), trackMat);
+      m.receiveShadow = true;
+      group.add(m);
+    }
+  }
 
   // Lane markings
   const mats = {};
   for (const m of resolveMarkings(cfg, side)) {
-    const mat = (mats[m.color] ??= new THREE.MeshStandardMaterial({ color: m.color, roughness: 0.6 }));
+    // Emissive at night stands in for retroreflective paint catching your headlights.
+    const mat = (mats[m.color] ??= new THREE.MeshStandardMaterial({ color: m.color, roughness: wet ? 0.35 : 0.6, emissive: m.color, emissiveIntensity: emissive }));
     const filter = m.dashed ? (i) => i % (DASH + GAP) < DASH : null;
-    group.add(new THREE.Mesh(ribbonGeometry(path, m.lat - LINE_W / 2, m.lat + LINE_W / 2, 0.012, filter), mat));
+    const mesh = new THREE.Mesh(ribbonGeometry(path, m.lat - LINE_W / 2, m.lat + LINE_W / 2, 0.012, filter), mat);
+    mesh.receiveShadow = true;
+    group.add(mesh);
   }
 
   // Optional lane-center guide ("training wheels")
@@ -235,6 +250,7 @@ export function buildWorld(path, cfg, side, rng, { courseEnd }) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.set((minX + maxX) / 2, -0.03, (minZ + maxZ) / 2);
+  ground.receiveShadow = true;
   group.add(ground);
 
   const m4 = new THREE.Matrix4();
@@ -246,16 +262,21 @@ export function buildWorld(path, cfg, side, rng, { courseEnd }) {
   const spacing = 25;
   const postCount = Math.ceil(path.n / spacing) * 2;
   const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 1.0, 0.1), new THREE.MeshStandardMaterial({ color: 0xf0f0f0 }), postCount);
+  const reflectors = new THREE.InstancedMesh(new THREE.BoxGeometry(0.075, 0.16, 0.075),
+    new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffc070, emissiveIntensity: emissive * 12 }), postCount);
   let c = 0;
   for (let j = 0; j < path.n; j += spacing) {
     for (const lat of [pav[0] - 0.6, pav[1] + 0.6]) {
       const [px, pz] = offsetPoint(path, j, lat);
       m4.makeTranslation(px, 0.5, pz);
-      posts.setMatrixAt(c++, m4);
+      posts.setMatrixAt(c, m4);
+      m4.makeTranslation(px, 0.86, pz);
+      reflectors.setMatrixAt(c++, m4);
     }
   }
-  posts.count = c;
-  group.add(posts);
+  posts.count = reflectors.count = c;
+  posts.castShadow = true;
+  group.add(posts, reflectors);
 
   // Trees
   const trunkGeo = new THREE.CylinderGeometry(0.15, 0.22, 2.4, 6); trunkGeo.translate(0, 1.2, 0);
@@ -285,6 +306,7 @@ export function buildWorld(path, cfg, side, rng, { courseEnd }) {
     c++;
   }
   trunks.count = crowns.count = c;
+  trunks.castShadow = crowns.castShadow = true;
   group.add(trunks, crowns);
 
   // Finish line + banner

@@ -70,3 +70,7 @@ summary { cursor: pointer; font-weight: 600; }
 .hoodbar .mark.low span { bottom: auto; top: 34px; }
 .m-line { border-color: #ffd166; } .m-you { border-color: #ff9f43; } .m-center { border-color: #3ddc84; }
 .ref-panel.left { left: 16px; right: auto; top: 80px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row select { flex: 1; }
+input[type=color] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; border: 1px solid #3a465c; background: #1c2433; cursor: pointer; }
+.status { margin-top: 4px; letter-spacing: .02em; }

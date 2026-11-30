@@ -7,7 +7,10 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
   </script>
 </head>
 <body>
@@ -15,7 +18,7 @@
   <canvas id="overlay"></canvas>
 
   <div id="hud" hidden>
-    <div class="hud-tl"><div><span id="speed" class="big">0</span> <span id="speedUnit">mph</span></div><div id="target" class="small"></div></div>
+    <div class="hud-tl"><div><span id="speed" class="big">0</span> <span id="speedUnit">mph</span></div><div id="target" class="small"></div><div id="status" class="small status"></div></div>
     <div class="hud-top"><div class="progress"><div id="progressBar"></div></div></div>
     <div class="hud-tr"><div id="zonePct"></div><div id="touches" class="small"></div></div>
     <div class="hud-bl small" id="keys"></div>
@@ -58,6 +61,37 @@
           <option value="mouse">Mouse (move left/right)</option>
           <option value="gamepad">Gamepad / wheel (left stick)</option>
         </select></label>
+      <label>Steering sensitivity
+        <select data-setting="sensitivity">
+          <option value="gentle">Gentle (least sensitive)</option>
+          <option value="normal">Normal</option>
+          <option value="quick">Quick</option>
+        </select></label>
+      <label>Time of day
+        <select data-setting="time">
+          <option value="day">Day</option>
+          <option value="dusk">Dusk (sun low, headlights on)</option>
+          <option value="night">Night (headlights only)</option>
+        </select></label>
+      <label>Weather
+        <select data-setting="weather">
+          <option value="clear">Clear</option>
+          <option value="rain">Rain (wipers on)</option>
+        </select></label>
+      <label>Mirror dice
+        <span class="row">
+          <select data-setting="dice">
+            <option value="fuzzy">Fuzzy dice</option>
+            <option value="classic">Classic dice</option>
+            <option value="none">None</option>
+          </select>
+          <input type="color" data-setting="diceColor" title="Dice color">
+        </span></label>
+      <label>Sound
+        <select data-setting="sound">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select></label>
       <label>Units
         <select data-setting="units">
           <option value="mph">mph / inches</option>
@@ -94,6 +128,7 @@
         <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> steer (tap for small corrections) · <kbd>↑</kbd><kbd>↓</kbd> change cruise speed</li>
         <li><kbd>Space</kbd> "Am I centered?": shows how far off you are right now. Try it in Blind mode.</li>
         <li><kbd>R</kbd> Reference view: freezes the car perfectly centered and marks where the lane lines meet your hood.</li>
+        <li><kbd>V</kbd> wipers (off / normal / fast) · <kbd>L</kbd> headlights (off / low / high, so dim them for oncoming cars) · <kbd>M</kbd> sound</li>
         <li><kbd>H</kbd> lane meter on/off · <kbd>G</kbd> green center guide on/off · <kbd>P</kbd>/<kbd>Esc</kbd> pause</li>
         <li>The white dot in the lane meter is <b>you</b>. Notice it isn't in the middle of the car.</li>
         <li>Look far down the road, not right over the hood. Your hands follow your eyes.</li>
