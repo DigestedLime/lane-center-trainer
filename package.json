@@ -1,0 +1,10 @@
+{
+  "name": "lane-center-trainer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Driving practice game for learner drivers: keep the car centered in the lane from a realistic off-center driver's seat.",
+  "scripts": {
+    "start": "python3 -m http.server 8080"
+  }
+}

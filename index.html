@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lane Center Trainer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <canvas id="overlay"></canvas>
+
+  <div id="hud" hidden>
+    <div class="hud-tl"><div><span id="speed" class="big">0</span> <span id="speedUnit">mph</span></div><div id="target" class="small"></div></div>
+    <div class="hud-top"><div class="progress"><div id="progressBar"></div></div></div>
+    <div class="hud-tr"><div id="zonePct"></div><div id="touches" class="small"></div></div>
+    <div class="hud-bl small" id="keys"></div>
+  </div>
+  <div id="toast"></div>
+
+  <section id="menu" class="panel">
+    <h1>Lane Center Trainer</h1>
+    <p class="lead">The driver's seat isn't in the middle of the car, so it's hard to tell where the
+      <i>car</i> is in the lane. This drive is seen from the real seat position. Practice keeping the car
+      centered, and learn what "centered" looks like from where you sit.</p>
+
+    <div class="grid">
+      <label>Where you drive
+        <select data-setting="side">
+          <option value="right">On the right (seat on left) — US, Canada, Europe</option>
+          <option value="left">On the left (seat on right) — UK, Australia, Japan, India</option>
+        </select></label>
+      <label>Road
+        <select data-setting="road">
+          <option value="twoLane">Two-lane road</option>
+          <option value="narrow">Narrow country road (tight lanes)</option>
+          <option value="highway">Highway (middle lane)</option>
+        </select></label>
+      <label>Vehicle
+        <select data-setting="car">
+          <option value="compact">Compact car</option>
+          <option value="sedan">Sedan</option>
+          <option value="suv">SUV / pickup (sit higher)</option>
+        </select></label>
+      <label>Feedback
+        <select data-setting="feedback">
+          <option value="coach">Coach — lane meter + green center guide</option>
+          <option value="meter">Meter only</option>
+          <option value="blind">Blind — no help, press Space to check yourself</option>
+        </select></label>
+      <label>Steering
+        <select data-setting="steering">
+          <option value="keyboard">Keyboard (← → or A D)</option>
+          <option value="mouse">Mouse (move left/right)</option>
+          <option value="gamepad">Gamepad / wheel (left stick)</option>
+        </select></label>
+      <label>Units
+        <select data-setting="units">
+          <option value="mph">mph / inches</option>
+          <option value="kmh">km/h / cm</option>
+        </select></label>
+      <label>Traffic
+        <select data-setting="traffic">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select></label>
+      <label>Wind &amp; road crown (car drifts)
+        <select data-setting="wind">
+          <option value="off">Off</option>
+          <option value="on">On</option>
+        </select></label>
+      <label>Drive length
+        <select data-setting="length">
+          <option value="1500">Short (~1.5 km / 1 mi)</option>
+          <option value="3000">Medium (~3 km / 2 mi)</option>
+          <option value="6000">Long (~6 km / 4 mi)</option>
+        </select></label>
+      <label>Field of view
+        <select data-setting="fov">
+          <option value="55">Normal</option>
+          <option value="70">Wide</option>
+        </select></label>
+    </div>
+
+    <button id="startBtn" class="primary">Start driving</button>
+
+    <details>
+      <summary>Controls &amp; tips</summary>
+      <ul>
+        <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> steer (tap for small corrections) · <kbd>↑</kbd><kbd>↓</kbd> change cruise speed</li>
+        <li><kbd>Space</kbd> "Am I centered?": shows how far off you are right now. Try it in Blind mode.</li>
+        <li><kbd>R</kbd> Reference view: freezes the car perfectly centered and marks where the lane lines meet your hood.</li>
+        <li><kbd>H</kbd> lane meter on/off · <kbd>G</kbd> green center guide on/off · <kbd>P</kbd>/<kbd>Esc</kbd> pause</li>
+        <li>The white dot in the lane meter is <b>you</b>. Notice it isn't in the middle of the car.</li>
+        <li>Look far down the road, not right over the hood. Your hands follow your eyes.</li>
+      </ul>
+    </details>
+    <p class="small disclaimer">A practice aid, not a replacement for supervised driving or your instructor. Reference points vary by car and seat position.</p>
+  </section>
+
+  <section id="pause" class="panel small-panel" hidden>
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="primary">Resume</button>
+    <button id="restartBtn">New road</button>
+    <button id="menuBtn">Settings</button>
+  </section>
+
+  <section id="summary" class="panel" hidden>
+    <h2>Drive complete</h2>
+    <div id="summaryBody"></div>
+    <button id="againBtn" class="primary">Drive again (new road)</button>
+    <button id="menuBtn2">Settings</button>
+  </section>
+
+  <section id="refPanel" class="ref-panel" hidden>
+    <h2>What "centered" looks like</h2>
+    <div id="refText"></div>
+    <div id="hoodBar" class="hoodbar"></div>
+    <p class="small">In a real car, park centered in a lane with your instructor and note where the lines meet <i>your</i> hood. Those are your personal reference points.</p>
+    <button id="refBack" class="primary">Keep driving (R)</button>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
