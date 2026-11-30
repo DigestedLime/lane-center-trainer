@@ -7,7 +7,9 @@ The camera sits where a real driver's eyes are, about 37 cm (15 in) to one side 
 center line. The hood, dashboard, A-pillars and steering wheel are modeled to scale, so the lane
 lines line up with the hood the way they would in a real car.
 
-## Run it
+**▶ Play it in your browser: http://www.akiratakaki.com/lane-center-trainer/**
+
+## Run it locally
 
 Any static file server works. From this folder:
 
